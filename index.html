@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183b35">
+<title>المواطن المغربي</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="brand-mark">م</div>
+  <div><h1>المواطن المغربي</h1><p>منصة مغربية مستقلة</p></div>
+  <button id="refresh" aria-label="تحديث المقالات">↻</button>
+</header>
+<nav id="categories" aria-label="التصنيفات">
+  <button class="active" data-label="">الكل</button>
+  <button data-label="العمل">العمل</button>
+  <button data-label="الصحة">الصحة</button>
+  <button data-label="التعليم">التعليم</button>
+  <button data-label="المجتمع">المجتمع</button>
+  <button data-label="الأسرة">الأسرة</button>
+</nav>
+<main>
+  <div class="status" id="status">جارٍ تحميل المقالات…</div>
+  <section id="posts" class="posts"></section>
+  <section id="reader" hidden>
+    <button id="back" class="back">← العودة للمقالات</button>
+    <article id="article"></article>
+    <button id="save" class="save">حفظ للقراءة دون إنترنت</button>
+  </section>
+</main>
+<footer>المواطن المغربي · محتوى توعوي مستقل</footer>
+<script src="app.js"></script>
+</body>
+</html>
