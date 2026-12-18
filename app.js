@@ -6,28 +6,61 @@ const postsBox = document.getElementById("posts");
 const statusBox = document.getElementById("status");
 const reader = document.getElementById("reader");
 const article = document.getElementById("article");
+const categoriesBox = document.getElementById("categories");
 
 let posts = [];
 let currentLabel = "";
 
-async function loadPosts() {
-  statusBox.textContent = "جارٍ تحديث المقالات...";
-  try {
-    const response = await fetch(FEED);
-    if (!response.ok) throw new Error();
-    const data = await response.json();
+async function getFeed(url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error("Feed error");
+  return await response.json();
+}
 
+async function loadPosts() {
+  statusBox.textContent = "جارٍ تحديث المقالات والتصنيفات...";
+  try {
+    const data = await getFeed(FEED);
     posts = (data.feed.entry || []).map(entry => ({
       title: entry.title.$t,
       content: entry.content?.$t || entry.summary?.$t || "",
       labels: (entry.category || []).map(c => c.term)
     }));
 
+    createCategories();
     renderPosts();
-    statusBox.textContent = "عدد المقالات: " + posts.length;
-  } catch {
-    statusBox.textContent = "تعذر تحديث المقالات.";
+    statusBox.textContent = "تم تحميل " + posts.length + " مقالاً";
+  } catch (error) {
+    statusBox.textContent = "تعذر تحميل المقالات. تحقق من الاتصال.";
   }
+}
+
+function createCategories() {
+  const labels = [...new Set(posts.flatMap(p => p.labels))].sort();
+  categoriesBox.innerHTML = "";
+
+  const all = document.createElement("button");
+  all.textContent = "الكل";
+  all.dataset.label = "";
+  all.className = "active";
+  all.onclick = () => selectCategory("");
+  categoriesBox.appendChild(all);
+
+  labels.forEach(label => {
+    const button = document.createElement("button");
+    button.textContent = label;
+    button.dataset.label = label;
+    button.onclick = () => selectCategory(label);
+    categoriesBox.appendChild(button);
+  });
+}
+
+function selectCategory(label) {
+  currentLabel = label;
+  categoriesBox.querySelectorAll("button").forEach(button => {
+    button.classList.toggle("active", button.dataset.label === label);
+  });
+  renderPosts();
 }
 
 function renderPosts() {
@@ -37,7 +70,7 @@ function renderPosts() {
     : posts;
 
   if (!filtered.length) {
-    postsBox.textContent = "لا توجد مقالات في هذا المحور حالياً.";
+    postsBox.textContent = "لا توجد مقالات في هذا التصنيف حالياً.";
     return;
   }
 
@@ -61,12 +94,14 @@ function openPost(post) {
   postsBox.hidden = true;
   reader.hidden = false;
   article.innerHTML = "";
+
   const heading = document.createElement("h2");
   heading.textContent = post.title;
-  article.append(heading);
+
   const content = document.createElement("div");
   content.innerHTML = post.content;
-  article.append(content);
+
+  article.append(heading, content);
 }
 
 document.getElementById("back").onclick = () => {
@@ -75,15 +110,5 @@ document.getElementById("back").onclick = () => {
 };
 
 document.getElementById("refresh").onclick = loadPosts;
-
-document.querySelectorAll("#categories button").forEach(button => {
-  button.onclick = () => {
-    currentLabel = button.dataset.label || "";
-    document.querySelectorAll("#categories button")
-      .forEach(b => b.classList.remove("active"));
-    button.classList.add("active");
-    renderPosts();
-  };
-});
 
 loadPosts();
