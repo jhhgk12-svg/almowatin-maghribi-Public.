@@ -96,6 +96,12 @@ function createCategories() {
   allButton.onclick = () => selectCategory("");
   categoriesBox.appendChild(allButton);
 
+  const savedButton = document.createElement("button");
+  savedButton.textContent = "🔖 المحفوظات";
+  savedButton.dataset.label = "__saved";
+  savedButton.onclick = () => selectCategory("__saved");
+  categoriesBox.appendChild(savedButton);
+
   [...labels].sort().forEach(label => {
     const button = document.createElement("button");
     button.textContent = label;
@@ -115,12 +121,16 @@ function selectCategory(label) {
 
 function renderPosts() {
   postsBox.innerHTML = "";
-  const filtered = currentLabel
-    ? posts.filter(post => post.labels.includes(currentLabel))
-    : posts;
+
+  let filtered;
+  if (currentLabel === "__saved") filtered = getSaved();
+  else if (currentLabel) filtered = posts.filter(p => p.labels.includes(currentLabel));
+  else filtered = posts;
 
   if (filtered.length === 0) {
-    postsBox.textContent = "لا توجد مقالات في هذا التصنيف.";
+    postsBox.textContent = currentLabel === "__saved"
+      ? "لا توجد مقالات محفوظة بعد."
+      : "لا توجد مقالات في هذا التصنيف.";
     return;
   }
 
