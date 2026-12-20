@@ -1,11 +1,17 @@
 {
   "name": "المواطن المغربي",
   "short_name": "المواطن",
+  "description": "منصة مغربية مستقلة للتوعية بالعمل والصحة والتعليم وقضايا المجتمع",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f6f3",
+  "background_color": "#183b35",
   "theme_color": "#183b35",
-  "description": "منصة مغربية مستقلة لقراءة المقالات"
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
 }
