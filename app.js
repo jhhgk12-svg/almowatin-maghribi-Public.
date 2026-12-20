@@ -153,6 +153,12 @@ function selectCategory(label) {
   categoriesBox.querySelectorAll("button").forEach(button => {
     button.classList.toggle("active", button.dataset.label === label);
   });
+
+  reader.hidden = true;
+  postsBox.hidden = false;
+  searchInput.hidden = false;
+  window.scrollTo(0, 0);
+
   renderPosts();
 }
 
