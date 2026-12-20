@@ -11,6 +11,19 @@ const saveBtn = document.getElementById("save");
 let posts = [];
 let currentLabel = "";
 let currentPost = null;
+let query = "";
+
+const searchInput = document.createElement("input");
+searchInput.type = "search";
+searchInput.placeholder = "ابحث في المقالات...";
+searchInput.style.cssText =
+  "width:100%;box-sizing:border-box;padding:12px 14px;margin:0 0 12px;" +
+  "border:1px solid #c9d6d1;border-radius:12px;font:inherit;background:#fff;";
+searchInput.oninput = () => {
+  query = searchInput.value.trim().toLowerCase();
+  renderPosts();
+};
+statusBox.after(searchInput);
 
 function getSaved() {
   try { return JSON.parse(localStorage.getItem(SAVED_KEY)) || []; }
@@ -41,6 +54,29 @@ saveBtn.onclick = () => {
   updateSaveButton();
 };
 
+function formatDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  return d.toLocaleDateString("ar-MA", {
+    year: "numeric", month: "long", day: "numeric"
+  });
+}
+
+function plainText(html) {
+  const div = document.createElement("div");
+  div.innerHTML = html || "";
+  return div.textContent || "";
+}
+
+function matchesQuery(post) {
+  if (!query) return true;
+  if (post._text === undefined) {
+    post._text = (post.title + " " + plainText(post.content)).toLowerCase();
+  }
+  return post._text.includes(query);
+}
+
 function fetchFeed() {
   return new Promise((resolve, reject) => {
     const cb = "blogCb" + Date.now();
@@ -64,6 +100,7 @@ async function loadPosts() {
       id: entry.id?.$t || entry.title?.$t,
       title: entry.title?.$t || "بدون عنوان",
       content: entry.content?.$t || entry.summary?.$t || "",
+      date: entry.published?.$t || "",
       labels: (entry.category || []).map(item => item.term)
     }));
 
@@ -122,27 +159,41 @@ function selectCategory(label) {
 function renderPosts() {
   postsBox.innerHTML = "";
 
-  let filtered;
-  if (currentLabel === "__saved") filtered = getSaved();
-  else if (currentLabel) filtered = posts.filter(p => p.labels.includes(currentLabel));
-  else filtered = posts;
+  let list;
+  if (currentLabel === "__saved") list = getSaved();
+  else if (currentLabel) list = posts.filter(p => p.labels.includes(currentLabel));
+  else list = posts;
+
+  const filtered = list.filter(matchesQuery);
 
   if (filtered.length === 0) {
-    postsBox.textContent = currentLabel === "__saved"
-      ? "لا توجد مقالات محفوظة بعد."
-      : "لا توجد مقالات في هذا التصنيف.";
+    postsBox.textContent = query
+      ? "لا توجد نتائج للبحث."
+      : currentLabel === "__saved"
+        ? "لا توجد مقالات محفوظة بعد."
+        : "لا توجد مقالات في هذا التصنيف.";
     return;
   }
 
   filtered.forEach(post => {
     const card = document.createElement("div");
     card.className = "post";
+
     const title = document.createElement("h2");
     title.textContent = (isSaved(post) ? "🔖 " : "") + post.title;
+
+    const dateText = formatDate(post.date);
+    const date = document.createElement("small");
+    date.textContent = dateText;
+    date.style.cssText = "display:block;margin:4px 0 10px;color:#6b7b76;";
+
     const button = document.createElement("button");
     button.textContent = "قراءة المقال";
     button.onclick = () => openPost(post);
-    card.append(title, button);
+
+    card.append(title);
+    if (dateText) card.append(date);
+    card.append(button);
     postsBox.appendChild(card);
   });
 }
@@ -150,20 +201,32 @@ function renderPosts() {
 function openPost(post) {
   currentPost = post;
   postsBox.hidden = true;
+  searchInput.hidden = true;
   reader.hidden = false;
   window.scrollTo(0, 0);
   article.innerHTML = "";
+
   const heading = document.createElement("h2");
   heading.textContent = post.title;
+
+  const dateText = formatDate(post.date);
+  const date = document.createElement("small");
+  date.textContent = dateText;
+  date.style.cssText = "display:block;margin:0 0 14px;color:#6b7b76;";
+
   const content = document.createElement("div");
   content.innerHTML = post.content;
-  article.append(heading, content);
+
+  article.append(heading);
+  if (dateText) article.append(date);
+  article.append(content);
   updateSaveButton();
 }
 
 document.getElementById("back").onclick = () => {
   reader.hidden = true;
   postsBox.hidden = false;
+  searchInput.hidden = false;
   renderPosts();
 };
 document.getElementById("refresh").onclick = loadPosts;
